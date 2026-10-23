@@ -221,6 +221,15 @@ To open the app at your own address (e.g. `https://f1.bighnesh.space`) whenever 
    ```
 5. Run `docker compose up --build`. The `f1-tunnel` container connects out to Cloudflare, and the site is live at `https://f1.bighnesh.space` with HTTPS. Stop the containers and the site goes offline.
 
+### "address already in use" on port 3000 or 4000
+
+Another app on your computer is using that port. Pick other ports for F1 in `.env` (the tunnel and the app's own traffic don't change):
+```
+SERVER_PORT=4001
+CLIENT_PORT=3001
+```
+If a failed start left containers unable to reach each other (`EAI_AGAIN mongo` in the logs), restart cleanly with `docker compose down && docker compose up -d` (your data is kept).
+
 ### Start automatically when the computer boots
 
 Every container has `restart: unless-stopped`, so Docker brings them back after a reboot. You only need Docker itself to start at boot, and to run the app once in the background:
