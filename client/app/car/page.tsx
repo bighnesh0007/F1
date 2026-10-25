@@ -1,7 +1,10 @@
-import { CarAnatomy } from "@/components/car/CarAnatomy";
+import { CarLab } from "@/components/car/CarLab";
 
-export const metadata = { title: "Inside a 2026 F1 car", description: "An interactive cutaway of a 2026 Formula 1 car: every part, what it does and what changed under the new rules." };
+export const metadata = {
+  title: "Car lab",
+  description: "Inside a 2026 Formula 1 car: an interactive cutaway, a wind tunnel and a lap simulator to race different eras of F1 on real tracks.",
+};
 
 export default function CarPage() {
-  return <CarAnatomy />;
+  return <CarLab />;
 }

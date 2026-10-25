@@ -1,17 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Expand, ScanEye, Sparkles, Wind } from "lucide-react";
+import { Expand, Lightbulb, ScanEye, Sparkles, Wind, Zap } from "lucide-react";
 import { KEY_FIGURES, PARTS, SYSTEMS, type Part, type System } from "@/lib/carParts";
+import { useSettings } from "@/lib/settings";
 import { Card, Segmented, cn } from "@/components/ui";
 
 type Mode = "corner" | "straight";
+type Flow = "deploy" | "harvest";
 
 // How far each part moves in the exploded view (side view units).
 const EXPLODE: Record<string, [number, number]> = {
   frontWing: [-54, 22], nose: [-34, -8], frontSuspension: [-6, -10], survivalCell: [0, 0], halo: [0, -52], steering: [-14, -34],
   fuel: [0, -46], engine: [34, -58], mguk: [22, 40], battery: [0, 50], cooling: [0, 40], floor: [0, 54], diffuser: [46, 44],
-  rearWing: [66, -46], gearbox: [56, -14], rearSuspension: [44, 4], brakes: [0, 0], tyres: [0, 26], bodywork: [10, -86],
+  rearWing: [66, -46], gearbox: [56, -14], rearSuspension: [44, 4], brakes: [0, 0], tyres: [0, 26], engineCover: [10, -86],
+  airbox: [0, -98], mirrors: [-30, -40], plank: [0, 76], brakeDucts: [-40, -20], exhaust: [74, 10], rainLight: [96, 20], electronics: [30, 70],
 };
 
 const systemOf = (s: System) => SYSTEMS.find((x) => x.id === s)!;
@@ -19,7 +22,8 @@ const number = (id: string) => PARTS.findIndex((p) => p.id === id) + 1;
 
 // An interactive cutaway of a 2026 F1 car: tap a part (on the drawing or in the list)
 // to see what it does and what changed for 2026. X-ray shows what sits under the
-// bodywork, Exploded pulls the parts apart, and Straight mode opens the active wings.
+// bodywork, Exploded pulls the parts apart, Straight mode opens the active wings and
+// Energy flow animates where the electric power goes when accelerating or braking.
 export function CarAnatomy() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -27,10 +31,11 @@ export function CarAnatomy() {
   const [xray, setXray] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [mode, setMode] = useState<Mode>("corner");
+  const [energy, setEnergy] = useState<Flow | null>(null);
 
   const part = PARTS.find((p) => p.id === selected) ?? null;
   // Picking a part inside the car switches to the X-ray view so it can be seen.
-  const showInside = xray || Boolean(part?.inside);
+  const showInside = xray || Boolean(part?.inside) || energy != null;
   const focusId = hover ?? selected;
   const lit = (id: string) => {
     const p = PARTS.find((x) => x.id === id);
@@ -42,25 +47,26 @@ export function CarAnatomy() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-3xl font-bold">Inside a 2026 F1 car</h1>
-        <p className="text-sm text-muted">Tap any part to see what it does and what changed under the 2026 rules.</p>
-      </div>
-
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card bodyClassName="px-3 pb-3 pt-3">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Toggle on={xray} onClick={() => setXray(!xray)} icon={<ScanEye size={14} />}>X-ray</Toggle>
             <Toggle on={exploded} onClick={() => setExploded(!exploded)} icon={<Expand size={14} />}>Exploded view</Toggle>
+            <Toggle on={energy != null} onClick={() => setEnergy(energy ? null : "deploy")} icon={<Zap size={14} />}>Energy flow</Toggle>
+            {energy && (
+              <Segmented size="sm" value={energy} onChange={setEnergy} options={[{ value: "deploy", label: "Accelerating" }, { value: "harvest", label: "Braking" }]} />
+            )}
             <div className="ml-auto flex items-center gap-2 text-xs text-muted">
               <Wind size={14} />
               <Segmented size="sm" value={mode} onChange={setMode} options={[{ value: "corner", label: "Corner mode" }, { value: "straight", label: "Straight mode" }]} />
             </div>
           </div>
 
-          <CarDrawing lit={lit} focusId={focusId} selected={selected} onPick={pick} onHover={setHover} inside={showInside} exploded={exploded} mode={mode} />
+          <CarDrawing lit={lit} focusId={focusId} selected={selected} onPick={pick} onHover={setHover} inside={showInside} exploded={exploded} mode={mode} energy={exploded ? null : energy} />
 
           <p className="mt-1 px-1 text-xs text-muted">
+            {energy === "deploy" && "Accelerating: the battery feeds the MGU-K, which adds up to 350 kW to the engine's power through the gearbox. "}
+            {energy === "harvest" && "Braking: the rear wheels drive the MGU-K as a generator, and the energy flows back into the battery. "}
             {mode === "straight"
               ? "Straight mode: the front and rear wing flaps open to cut drag for top speed."
               : "Corner mode: the flaps close to make downforce for grip in the corners."}{" "}
@@ -129,7 +135,7 @@ function PartDetail({ part, onClose }: { part: Part | null; onClose: () => void 
     return (
       <Card>
         <p className="font-display text-lg font-bold">Pick a part</p>
-        <p className="mt-1 text-sm text-muted">Tap a numbered dot or a part of the car. Turn on X-ray to see the engine, battery, fuel cell and gearbox under the bodywork.</p>
+        <p className="mt-1 text-sm text-muted">Tap a numbered dot or a part of the car. Turn on X-ray to see the engine, battery, fuel cell and gearbox under the bodywork, or Energy flow to watch the hybrid system work.</p>
       </Card>
     );
   }
@@ -150,6 +156,10 @@ function PartDetail({ part, onClose }: { part: Part | null; onClose: () => void 
         <p className="text-[10px] font-semibold tracking-wider text-faint uppercase">New for 2026</p>
         <p className="text-sm leading-relaxed">{part.new2026}</p>
       </div>
+      <p className="mt-2 flex gap-2 text-sm leading-relaxed text-muted">
+        <Lightbulb size={15} className="mt-0.5 shrink-0 text-faint" />
+        <span>{part.fact}</span>
+      </p>
       {part.stat && (
         <div className="mt-2 flex items-baseline justify-between rounded-xl border border-line px-3 py-2">
           <span className="text-xs text-muted">{part.stat.label}</span>
@@ -187,6 +197,7 @@ function CarDrawing({
   inside,
   exploded,
   mode,
+  energy,
 }: {
   lit: (id: string) => boolean;
   focusId: string | null;
@@ -196,7 +207,9 @@ function CarDrawing({
   inside: boolean;
   exploded: boolean;
   mode: Mode;
+  energy: Flow | null;
 }) {
+  const { settings } = useSettings();
   const shift = (id: string) => {
     const [dx, dy] = exploded ? EXPLODE[id] ?? [0, 0] : [0, 0];
     return { transform: `translate(${dx}px, ${dy}px)`, transition: "transform 0.7s cubic-bezier(.2,.8,.2,1), opacity 0.3s" };
@@ -244,11 +257,15 @@ function CarDrawing({
         <path d="M160,236 C230,218 320,204 400,196 L446,194 L446,296 L300,298 C250,292 200,272 160,256 Z" fill={body} stroke={edge} strokeWidth={1.5} style={shell} />
       </>)}
 
-      {/* bodywork over the engine (not a part of its own) */}
-      <g style={{ ...shift("bodywork"), opacity: focusId || inside ? 0.35 : 1 }} pointerEvents="none">
+      {P("engineCover", <>
         <path d="M446,196 C470,180 500,150 530,124 C545,114 565,112 580,120 C620,150 680,186 760,210 L772,232 L700,234 L700,262 L446,262 Z" fill={body} stroke={edge} strokeWidth={1.5} style={shell} />
-        <path d="M560,120 L600,118 L740,206 L640,206 Z" fill="var(--surface-2)" opacity={0.6} />
-      </g>
+        <path d="M586,124 L600,118 L740,206 L640,206 Z" fill="var(--surface-2)" opacity={0.6} style={shell} />
+      </>)}
+      {P("airbox", <>
+        <path d="M528,128 C540,114 562,108 584,118 L590,134 L532,140 Z" fill={body} stroke={edge} strokeWidth={1.5} style={shell} />
+        <ellipse cx={546} cy={128} rx={9} ry={6} fill={dark} stroke={edge} strokeWidth={1} />
+        <rect x={548} y={102} width={22} height={8} rx={3} fill={dark} stroke={edge} strokeWidth={1} />
+      </>)}
 
       {P("cooling", <>
         <path d="M448,214 C480,204 520,200 600,206 L700,216 L700,262 L454,262 C448,248 446,230 448,214 Z" fill={body} stroke={edge} strokeWidth={1.5} style={shell} />
@@ -256,9 +273,25 @@ function CarDrawing({
         {inside && <path d="M478,216 L526,212 L530,256 L482,258 Z" fill="none" stroke="currentColor" strokeWidth={1.5} strokeDasharray="3 3" />}
       </>)}
 
+      {P("plank", <>
+        <path d="M300,312 L690,311 L690,316 L300,317 Z" fill="#b08a5a" stroke={edge} strokeWidth={1} />
+      </>)}
+      {P("mirrors", <>
+        <path d="M372,200 L362,186" stroke={edge} strokeWidth={3} strokeLinecap="round" />
+        <rect x={346} y={172} width={26} height={14} rx={5} fill={dark} stroke={edge} strokeWidth={1.5} />
+      </>)}
+      {P("exhaust", <>
+        <rect x={772} y={226} width={38} height={10} rx={5} fill="#3a3640" stroke={edge} strokeWidth={1.5} />
+        <ellipse cx={810} cy={231} rx={3} ry={5} fill="#111" />
+      </>)}
+
       {/* inside the car (X-ray) */}
       {inside && (
         <>
+          {P("electronics", <>
+            <rect x={640} y={262} width={52} height={28} rx={4} fill="currentColor" fillOpacity={0.25} stroke="currentColor" strokeWidth={1.5} />
+            {[0, 1, 2].map((i) => <rect key={i} x={648 + i * 14} y={268} width={9} height={6} rx={1} fill="currentColor" opacity={0.6} />)}
+          </>)}
           {P("fuel", <>
             <rect x={470} y={198} width={80} height={60} rx={10} fill="currentColor" fillOpacity={0.25} stroke="currentColor" strokeWidth={1.5} />
           </>)}
@@ -322,6 +355,11 @@ function CarDrawing({
         <path d="M814,142 L888,130 L888,146 L816,154 Z" fill="var(--surface-2)" stroke={edge} strokeWidth={1.5} style={{ transformBox: "view-box", transformOrigin: "814px 148px", transform: `rotate(${rearFlap}deg)`, transition: "transform 0.6s ease" }} />
       </>)}
 
+      {P("rainLight", <>
+        <rect x={884} y={238} width={10} height={20} rx={3} fill="#e5484d" stroke={edge} strokeWidth={1} />
+        <rect x={798} y={256} width={14} height={8} rx={2} fill="#e5484d" stroke={edge} strokeWidth={1} />
+      </>)}
+
       {P("tyres", <>
         {[210, 760].map((cx) => (
           <g key={cx}>
@@ -340,9 +378,18 @@ function CarDrawing({
         ))}
       </>)}
 
+      {P("brakeDucts", <>
+        {[210, 760].map((cx) => (
+          <path key={cx} d={`M${cx - 44},${252} L${cx - 26},${246} L${cx - 22},${262} L${cx - 42},${268} Z`} fill={dark} stroke="currentColor" strokeOpacity={0.7} strokeWidth={1.5} style={shift("tyres")} />
+        ))}
+      </>)}
+
+      {energy && <EnergyFlow flow={energy} animate={!settings.reduceMotion} />}
+
       {/* numbered dots */}
       {PARTS.filter((p) => !p.inside || inside).map((p) => {
         const [dx, dy] = exploded ? EXPLODE[p.id === "brakes" ? "tyres" : p.id] ?? [0, 0] : [0, 0];
+        if (energy && !p.inside && !focusId) return null;
         const on = lit(p.id);
         return (
           <g
@@ -354,13 +401,37 @@ function CarDrawing({
             style={{ transform: `translate(${p.at[0] + dx}px, ${p.at[1] + dy}px)`, transition: "transform 0.7s cubic-bezier(.2,.8,.2,1)", opacity: on ? 1 : 0.35 }}
             aria-hidden
           >
-            <circle r={selected === p.id ? 14 : 11} fill={systemOf(p.system).colour} stroke="var(--surface)" strokeWidth={2.5} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight={700} fill="#fff" className="font-display">
+            <circle r={selected === p.id ? 13 : 10} fill={systemOf(p.system).colour} stroke="var(--surface)" strokeWidth={2.5} />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={700} fill="#fff" className="font-display">
               {number(p.id)}
             </text>
           </g>
         );
       })}
     </svg>
+  );
+}
+
+// Where the electric energy goes: battery → electronics → MGU-K → gearbox → rear wheels
+// when accelerating, and back again under braking.
+function EnergyFlow({ flow, animate }: { flow: Flow; animate: boolean }) {
+  const deploy = flow === "deploy";
+  const routes = deploy
+    ? ["M560,286 L640,284", "M642,268 C630,262 622,264 614,268", "M612,260 C650,248 700,242 730,240", "M690,232 L730,234", "M760,248 L760,262"]
+    : ["M760,262 L760,248", "M730,240 C700,242 650,248 612,260", "M614,268 C622,264 630,262 642,268", "M640,284 L560,286"];
+  return (
+    <g pointerEvents="none" fill="none" strokeLinecap="round">
+      {routes.map((d, i) => (
+        <g key={`${flow}${i}`}>
+          <path d={d} stroke="var(--surface)" strokeWidth={7} opacity={0.7} />
+          <path d={d} stroke={deploy ? "var(--series-4)" : "var(--series-3)"} strokeWidth={3.5} strokeDasharray="6 8">
+            {animate && <animate attributeName="stroke-dashoffset" from="28" to="0" dur="0.6s" repeatCount="indefinite" />}
+          </path>
+        </g>
+      ))}
+      <g className="font-display" fontSize={12} fontWeight={700} fill="currentColor">
+        <text x={440} y={354} fill={deploy ? "var(--series-4)" : "var(--series-3)"}>{deploy ? "Battery → MGU-K → wheels: up to 350 kW" : "Wheels → MGU-K → battery: recharging"}</text>
+      </g>
+    </g>
   );
 }

@@ -20,12 +20,15 @@ const OUTLINE_IDS = {
 };
 
 export function getCircuitMap({ key, location, circuitId, year = new Date().getUTCFullYear() }) {
-  return cached(`map:v2:${key}:${location}:${circuitId}:${year}`, DAY, async () => {
+  return cached(`map:v3:${key}:${location}:${circuitId}:${year}`, DAY, async () => {
     if (key) {
       for (const y of [year, year - 1, year - 2]) {
         try {
           const m = await fetchJson(`${MULTIVIEWER_URL}/${key}/${y}`);
-          if (m?.x?.length) return { ...fromMultiViewer(m), length: fromOutline(location, circuitId)?.length ?? null };
+          if (m?.x?.length) {
+            const outline = fromOutline(location, circuitId);
+            return { ...fromMultiViewer(m), length: outline?.length ?? null, altitude: outline?.altitude ?? null };
+          }
         } catch {
           // try the previous year's layout
         }
@@ -79,6 +82,7 @@ function fromOutline(location, circuitId) {
     source: 'outline',
     name: feature.properties.Name,
     length: feature.properties.length,
+    altitude: feature.properties.altitude ?? null,
     x: coords.map((c) => Math.round((c[0] - lon0) * kx)),
     y: coords.map((c) => Math.round((c[1] - lat0) * ky)),
     time: null,

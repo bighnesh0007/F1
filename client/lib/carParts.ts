@@ -17,6 +17,8 @@ export type Part = {
   what: string;
   new2026: string;
   stat?: { label: string; value: string };
+  /** Something fun to know. */
+  fact: string;
   /** Where its number sits on the drawing (side view, 1000 × 380). */
   at: [number, number];
   /** Hidden under the bodywork: shown in the X-ray view. */
@@ -31,6 +33,7 @@ export const PARTS: Part[] = [
     what: "The first thing to meet the air. It makes downforce on the front axle and guides the airflow around the front tyres and down the car.",
     new2026: "Its flaps now move: closed in corners for grip, opened on straights to cut drag. This active aero replaces DRS.",
     stat: { label: "Modes", value: "Corner · Straight" },
+    fact: "One front wing is commonly quoted at well over $100,000, and teams bring several to every race.",
     at: [92, 300],
   },
   {
@@ -39,6 +42,7 @@ export const PARTS: Part[] = [
     name: "Nose & crash structure",
     what: "A hollow carbon structure that crushes in a controlled way to absorb the energy of a frontal impact before it reaches the driver.",
     new2026: "A two-stage design, so it still protects the driver in a second impact if the first one tears part of it away.",
+    fact: "In the FIA's crash test the car is fired into a solid wall at 15 m/s, and the driver's dummy must come out fine.",
     at: [112, 252],
   },
   {
@@ -47,6 +51,7 @@ export const PARTS: Part[] = [
     name: "Front suspension",
     what: "Carbon wishbones and a push- or pull-rod link the wheel to springs and dampers inside the chassis. It carries tonnes of downforce while keeping the car at the right height.",
     new2026: "Cars run higher and on a flatter floor, so the suspension no longer has to keep the car pinned to the ground as stiffly.",
+    fact: "The wishbones are hollow carbon shaped like small wings, so they tidy the airflow as well as holding the wheel.",
     at: [250, 236],
   },
   {
@@ -56,6 +61,7 @@ export const PARTS: Part[] = [
     what: "The carbon-fibre monocoque the driver sits in. Everything else bolts onto it, and it must pass the FIA's crash and load tests.",
     new2026: "Stronger roll hoop and side protection, on a car that is shorter and narrower overall.",
     stat: { label: "Material", value: "Carbon fibre" },
+    fact: "Before it may race it is crashed, squeezed from the sides and loaded on the roll hoop with many tonnes.",
     at: [330, 222],
   },
   {
@@ -65,6 +71,7 @@ export const PARTS: Part[] = [
     what: "A titanium hoop over the cockpit that shields the driver's head from debris, wheels and other cars. It has saved several drivers since 2018.",
     new2026: "Unchanged in idea; it remains mandatory on every car.",
     stat: { label: "Load test", value: "125 kN (≈12 tonnes)" },
+    fact: "It weighs about 7 kg but could hold up roughly the weight of a London double-decker bus.",
     at: [470, 140],
   },
   {
@@ -73,6 +80,7 @@ export const PARTS: Part[] = [
     name: "Steering wheel",
     what: "A small computer with buttons, dials and a screen: brake balance, engine and energy settings, radio, pit limiter, and the clutch and gear paddles behind it.",
     new2026: "Drivers manage much more electric energy, and press a button to use Overtake Mode when they are close to the car ahead.",
+    fact: "Each one is moulded to its driver's hands, with more than 20 buttons, rotaries and paddles.",
     at: [412, 196],
   },
   {
@@ -82,6 +90,7 @@ export const PARTS: Part[] = [
     what: "A puncture-resistant rubber bag inside the survival cell, right behind the driver, holding all the fuel for the race.",
     new2026: "The fuel is 100% sustainable: made without new fossil carbon.",
     stat: { label: "Fuel", value: "100% sustainable" },
+    fact: "Refuelling has been banned since 2010, so every drop for the race is on board at the start.",
     at: [515, 230],
     inside: true,
   },
@@ -92,6 +101,7 @@ export const PARTS: Part[] = [
     what: "A 1.6-litre V6 with a turbocharger, mounted behind the driver. It is part of the car's structure: the rear of the car bolts onto it.",
     new2026: "It now makes only about half of the car's power. The complex MGU-H (which recovered energy from the turbo) is gone.",
     stat: { label: "Share of power", value: "≈ 50%" },
+    fact: "It is limited to 15,000 rpm. The 2004 V10s screamed to around 19,000.",
     at: [625, 220],
     inside: true,
   },
@@ -102,6 +112,7 @@ export const PARTS: Part[] = [
     what: "An electric motor-generator connected to the engine. It recovers energy under braking and gives it back as extra power on the way out of corners.",
     new2026: "Nearly three times as powerful as before, so electric power is now about half of the total.",
     stat: { label: "Power", value: "350 kW" },
+    fact: "Under braking it runs backwards as a generator: it slows the car and charges the battery at the same time.",
     at: [600, 268],
     inside: true,
   },
@@ -111,6 +122,7 @@ export const PARTS: Part[] = [
     name: "Battery (energy store)",
     what: "Lithium-ion cells under the fuel cell store the recovered energy. How and where it is spent around a lap is a big part of race strategy.",
     new2026: "It cycles far more energy per lap, so drivers lift off before some corners to recharge (\"lift and coast\").",
+    fact: "Up to 8.5 MJ can be recovered in one lap: enough energy to bring about 25 litres of water to the boil.",
     at: [500, 282],
     inside: true,
   },
@@ -120,6 +132,7 @@ export const PARTS: Part[] = [
     name: "Sidepods & radiators",
     what: "Inlets on the sides feed radiators that cool the engine, battery and gearbox oil, while the sidepod shape steers air towards the rear of the car.",
     new2026: "The electric parts need more cooling, so teams balance bigger radiators against a slim, low-drag shape.",
+    fact: "Teams open or close the bodywork's cooling exits for each track: Singapore's heat needs far more than Silverstone.",
     at: [560, 232],
   },
   {
@@ -128,6 +141,7 @@ export const PARTS: Part[] = [
     name: "Floor",
     what: "The biggest source of downforce. Air sped up underneath the car creates low pressure that sucks it down onto the track.",
     new2026: "A flatter floor with less ground effect: less bouncing (\"porpoising\"), and cars can follow each other more closely.",
+    fact: "A large share of the car's downforce comes from underneath it, where you can't see it working.",
     at: [480, 306],
   },
   {
@@ -136,6 +150,7 @@ export const PARTS: Part[] = [
     name: "Diffuser",
     what: "The upswept tunnel at the back of the floor. It slows the air from under the car smoothly, which keeps the floor working.",
     new2026: "Smaller, as part of the move to less downforce and much less drag.",
+    fact: "It gets its name from what it does: it diffuses (slows and spreads) the fast air coming out from under the car.",
     at: [716, 304],
   },
   {
@@ -145,6 +160,7 @@ export const PARTS: Part[] = [
     what: "Makes downforce on the rear axle for traction and stability in corners.",
     new2026: "Active aero: the flaps open on straights for top speed and close for corners. There is no DRS any more.",
     stat: { label: "Modes", value: "Corner · Straight" },
+    fact: "At top speed the rear wing alone pushes down with the weight of several people.",
     at: [846, 196],
   },
   {
@@ -154,6 +170,7 @@ export const PARTS: Part[] = [
     what: "Eight forward gears with seamless shifts in milliseconds. The rear suspension and rear wing are mounted on its casing.",
     new2026: "Still eight gears, packaged in a shorter car.",
     stat: { label: "Gears", value: "8 + reverse" },
+    fact: "The next gear engages before the last one lets go, so a shift takes just a few hundredths of a second.",
     at: [730, 232],
     inside: true,
   },
@@ -163,6 +180,7 @@ export const PARTS: Part[] = [
     name: "Rear suspension",
     what: "Wishbones and rods from the gearbox to the rear wheels. It puts the power down and carries the load from the rear wing and diffuser.",
     new2026: "Tuned for cars that are lighter and run higher than before.",
+    fact: "It also controls how the car squats under acceleration, which changes the floor's height and its grip.",
     at: [790, 244],
   },
   {
@@ -172,6 +190,7 @@ export const PARTS: Part[] = [
     what: "Carbon discs and pads that work at around 1,000 °C. At the rear, brake-by-wire blends the brakes with the electric motor's energy recovery.",
     new2026: "With far more energy recovered under braking, the brake-by-wire system has a bigger job.",
     stat: { label: "Disc temperature", value: "≈ 1,000 °C" },
+    fact: "Braking from 300 km/h, the driver is thrown forward with around 5 g: five times their own weight.",
     at: [210, 268],
   },
   {
@@ -181,7 +200,82 @@ export const PARTS: Part[] = [
     what: "Pirelli tyres on 18-inch wheels: slicks in several compounds for the dry, intermediates and full wets for the rain.",
     new2026: "Narrower than before (about 25 mm at the front and 30 mm at the rear), to save weight and drag.",
     stat: { label: "Wheels", value: "18-inch" },
+    fact: "Slicks work best at around 100 °C. On a cold tyre the car slides like it's on ice.",
     at: [760, 330],
+  },
+  {
+    id: "airbox",
+    system: "power",
+    name: "Airbox & roll hoop",
+    what: "The opening above the driver's head feeds air to the engine. Around it is the roll hoop, which protects the driver if the car flips over.",
+    new2026: "The roll hoop must pass a tougher load test than before.",
+    fact: "The onboard camera you see on TV sits on top of it, in the T-shaped housing above the driver.",
+    at: [560, 100],
+  },
+  {
+    id: "engineCover",
+    system: "aero",
+    name: "Engine cover & fin",
+    what: "Bodywork over the engine that guides clean air to the rear wing. The fin on top keeps the car stable when it slides sideways.",
+    new2026: "A narrower car and smaller engine mean slimmer, tighter covers.",
+    fact: "It is the car's biggest billboard: the main sponsor's logo usually lives here.",
+    at: [682, 172],
+  },
+  {
+    id: "mirrors",
+    system: "chassis",
+    name: "Mirrors",
+    what: "Two mirrors, each with a minimum size and view behind, so the driver can see who is attacking.",
+    new2026: "Same job; teams still shape the mounts to steer the air.",
+    fact: "Their stalks and housings are counted as aerodynamic parts, so teams design them almost as carefully as wings.",
+    at: [360, 166],
+  },
+  {
+    id: "plank",
+    system: "chassis",
+    name: "Plank",
+    what: "A strip under the floor that stops teams running the car too low. It is measured after the race.",
+    new2026: "Same rule: if it has worn more than 1 mm, the car is disqualified.",
+    fact: "Lewis Hamilton and Charles Leclerc were both disqualified from the 2023 United States GP for a worn plank.",
+    stat: { label: "Wear allowed", value: "1 mm" },
+    at: [626, 324],
+  },
+  {
+    id: "brakeDucts",
+    system: "wheels",
+    name: "Brake ducts",
+    what: "Scoops inside the wheels that feed cooling air to the brakes, and help control the turbulent air coming off the tyres.",
+    new2026: "The rules limit how much aerodynamic work they may do.",
+    fact: "Teams guard their brake duct designs closely: they are among the most copied parts on the car.",
+    at: [160, 232],
+  },
+  {
+    id: "exhaust",
+    system: "power",
+    name: "Exhaust",
+    what: "A single tailpipe in the middle at the back, below the rear wing.",
+    new2026: "Without the MGU-H taking energy from the exhaust gases, the cars are a little louder.",
+    fact: "Most of what you hear is the exhaust: a V6 at up to 15,000 rpm.",
+    at: [818, 226],
+  },
+  {
+    id: "rainLight",
+    system: "chassis",
+    name: "Rain lights",
+    what: "Red LED lights at the back that flash in rain and low visibility, so drivers behind can see the car through the spray.",
+    new2026: "Extra lights on the rear wing endplates as well as the central one.",
+    fact: "The lights also flash if the car is running slowly, warning the drivers behind.",
+    at: [904, 250],
+  },
+  {
+    id: "electronics",
+    system: "power",
+    name: "Control electronics",
+    what: "The electronics that control the power unit and move energy between the battery, the MGU-K and the engine.",
+    new2026: "It handles far more electrical power: 350 kW, almost three times as much as in 2025.",
+    fact: "Every team uses the same standard control unit, supplied by McLaren Applied.",
+    at: [665, 276],
+    inside: true,
   },
 ];
 

@@ -94,6 +94,8 @@ export type CircuitMap = {
   corners: { number: number; letter: string; x: number; y: number; angle: number }[];
   marshalSectors?: { number: number; x: number; y: number }[];
   length?: number;
+  /** Metres above sea level. */
+  altitude?: number | null;
 };
 
 export type Records = {
