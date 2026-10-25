@@ -114,5 +114,5 @@ export function traceAt(trace: CarTrace, t: number) {
   return { speed: trace.speed[lo], throttle: trace.throttle[lo], brake: trace.brake[lo], gear: trace.gear[lo], rpm: trace.rpm[lo], drs: trace.drs[lo] };
 }
 
-// The rear wing is open (DRS, or the low-drag straight mode) for these channel values.
+// The rear wing is open (DRS up to 2025, the low-drag straight mode from 2026) for these channel values.
 export const wingOpen = (drs: number) => drs >= 10;

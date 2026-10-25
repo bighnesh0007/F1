@@ -6,6 +6,7 @@ import { Flag, Gavel } from "lucide-react";
 import { useLive } from "@/lib/live-context";
 import { useDrivers } from "@/lib/drivers";
 import { list } from "@/lib/live";
+import { overtakeAid, seasonOfPath } from "@/lib/rules";
 import { localTime } from "@/lib/format";
 import { useNow } from "@/lib/useNow";
 import { Segmented, TeamBar, cn } from "@/components/ui";
@@ -25,6 +26,9 @@ export type RcMessage = {
 type Filter = "all" | "flags" | "stewards" | "drs";
 
 const STEWARDS = /PENALTY|INVESTIGAT|NOTED|DELETED|REPRIMAND|STEWARDS|DISQUALIF|NO FURTHER ACTION/i;
+
+// Messages about the overtaking aid: DRS up to 2025, Overtake Mode / straight mode from 2026.
+const isAidMessage = (m: RcMessage) => m.Category === "Drs" || /\b(DRS|OVERTAKE MODE|STRAIGHT MODE)\b/i.test(m.Message ?? "");
 
 export function useRaceControl() {
   const { topics } = useLive();
@@ -55,18 +59,19 @@ export function flagSwatch(m: RcMessage): { bg: string; label: string } | null {
     case "BLACK AND ORANGE":
       return { bg: "radial-gradient(circle,#f97316 35%,#111 36%)", label: "Black & orange" };
   }
-  if (m.Category === "Drs") return { bg: "#7c3aed", label: "DRS" };
+  if (isAidMessage(m)) return { bg: "#7c3aed", label: /OVERTAKE/i.test(m.Message ?? "") ? "Overtake Mode" : "DRS" };
   return null;
 }
 
 export function RaceControlList({ focus }: { focus: string | null }) {
+  const { topics } = useLive();
   const messages = useRaceControl();
   const [filter, setFilter] = useState<Filter>("all");
   const shown = messages
     .filter((m) => {
       if (filter === "flags") return m.Category === "Flag" || m.Category === "SafetyCar";
       if (filter === "stewards") return STEWARDS.test(m.Message ?? "");
-      if (filter === "drs") return m.Category === "Drs";
+      if (filter === "drs") return isAidMessage(m);
       return true;
     })
     .reverse();
@@ -82,7 +87,7 @@ export function RaceControlList({ focus }: { focus: string | null }) {
             { value: "all", label: "All" },
             { value: "flags", label: "Flags" },
             { value: "stewards", label: "Stewards" },
-            { value: "drs", label: "DRS" },
+            { value: "drs", label: overtakeAid(seasonOfPath(topics.SessionInfo?.Path)).short === "DRS" ? "DRS" : "Overtake" },
           ]}
         />
       </div>

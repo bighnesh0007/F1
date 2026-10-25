@@ -82,7 +82,7 @@ export function CircuitGuide({ circuit, circuitKey, className }: { circuit: Circ
                   </div>
                 </Spoiler>
               )}
-              <p className="text-xs text-faint">Lap record counts fastest race laps since 2004. DRS zone data isn&apos;t published in any free source.</p>
+              <p className="text-xs text-faint">Lap record counts fastest race laps since 2004. Overtaking-zone data (DRS up to 2025, Overtake Mode from 2026) isn&apos;t published in any free source.</p>
             </>
           )}
         </div>

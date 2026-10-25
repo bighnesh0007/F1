@@ -7,6 +7,7 @@ import { useLive } from "@/lib/live-context";
 import { useDrivers } from "@/lib/drivers";
 import { TYRES, type LapEntry } from "@/lib/live";
 import { compare, type CompareCar } from "@/lib/compare";
+import { overtakeAid, seasonOfPath } from "@/lib/rules";
 import { Card, Headshot, Tyre, cn } from "@/components/ui";
 import { useTowerRows, type TowerRow } from "@/components/live/TimingTower";
 
@@ -57,6 +58,7 @@ export function ComparePanel({ numbers, onClose, onRemove }: { numbers: string[]
       lap={Number(topics.LapCount?.CurrentLap) || null}
       total={Number(topics.LapCount?.TotalLaps) || null}
       driver={(n) => get(n)}
+      season={seasonOfPath(topics.SessionInfo?.Path)}
       onClose={onClose}
       onRemove={onRemove}
     />
@@ -73,6 +75,7 @@ export function CompareView({
   driver,
   onClose,
   onRemove,
+  season,
 }: {
   picked: string[];
   cars: CompareCar[];
@@ -81,7 +84,9 @@ export function CompareView({
   driver: (n: string) => CompareDriver;
   onClose: () => void;
   onRemove: (n: string) => void;
+  season?: number | null;
 }) {
+  const aid = overtakeAid(season);
   if (picked.length < 2 || cars.length < 2) {
     return (
       <Card title="Compare" icon={<Swords size={15} />} right={<CloseButton onClose={onClose} />}>
@@ -92,7 +97,7 @@ export function CompareView({
     );
   }
 
-  const c = compare(cars[0], cars[1], lap, total);
+  const c = compare(cars[0], cars[1], lap, total, season);
   const A = driver(c.ahead.number);
   const B = driver(c.behind.number);
   const drs = c.gap != null && c.gap <= 1;
@@ -118,7 +123,7 @@ export function CompareView({
           <motion.p key={Math.round((c.gap ?? 0) * 10)} initial={{ scale: 0.92, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className={cn("tnum font-display text-3xl leading-none font-bold", drs ? "text-good" : "")}>
             {c.gap != null ? `${c.gap.toFixed(3)}s` : "–"}
           </motion.p>
-          <p className="mt-1 text-[10px] font-semibold tracking-wider text-faint uppercase">{drs ? "DRS range" : "Gap"}</p>
+          <p className="mt-1 text-[10px] font-semibold tracking-wider text-faint uppercase">{drs ? `${aid.short} range` : "Gap"}</p>
           {c.closing != null && Math.abs(c.closing) > 0.02 && (
             <p className={cn("tnum mt-1 text-xs font-semibold", c.closing > 0 ? "text-good" : "text-bad")}>
               {c.closing > 0 ? "▼" : "▲"} {Math.abs(c.closing).toFixed(2)}s / lap
@@ -143,7 +148,7 @@ export function CompareView({
           ) : (
             <p className="text-sm text-muted">Not enough laps yet to read the trend.</p>
           )}
-          {c.lapsToDrs != null && c.lapsToDrs > 0 && <p className="mt-2 text-xs text-muted">DRS range in about {Math.ceil(c.lapsToDrs)} lap{Math.ceil(c.lapsToDrs) === 1 ? "" : "s"}.</p>}
+          {c.lapsToDrs != null && c.lapsToDrs > 0 && <p className="mt-2 text-xs text-muted">{aid.short} range in about {Math.ceil(c.lapsToDrs)} lap{Math.ceil(c.lapsToDrs) === 1 ? "" : "s"}.</p>}
           <p className="mt-2 text-[11px] text-faint">Worked out from the gaps, lap times and tyres. Not a guarantee.</p>
         </div>
 

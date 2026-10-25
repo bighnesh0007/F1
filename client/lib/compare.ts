@@ -1,6 +1,7 @@
 // Head-to-head maths for two cars in a live race: the gap between them, how fast it
 // is changing, and a simple, explainable read on whether an overtake is coming.
 import type { LapEntry } from "./live";
+import { overtakeAid } from "./rules";
 
 export type CompareCar = {
   number: string;
@@ -51,7 +52,8 @@ function recentPace(history: LapEntry[], laps = 3) {
   return average(times.filter((t) => t < best * 1.07).slice(-laps));
 }
 
-export function compare(a: CompareCar, b: CompareCar, lap: number | null, totalLaps: number | null): Comparison {
+export function compare(a: CompareCar, b: CompareCar, lap: number | null, totalLaps: number | null, season?: number | null): Comparison {
+  const aid = overtakeAid(season);
   const [ahead, behind] = a.position <= b.position ? [a, b] : [b, a];
   const adjacent = behind.position - ahead.position === 1;
   const gA = seconds(ahead.gapToLeader);
@@ -84,7 +86,7 @@ export function compare(a: CompareCar, b: CompareCar, lap: number | null, totalL
   const reasons: string[] = [];
   if (gap != null && gap <= 1) {
     score += 2;
-    reasons.push(`Within DRS range (${gap.toFixed(3)}s)`);
+    reasons.push(`Within ${aid.short} range (${gap.toFixed(3)}s)`);
   }
   if (closing != null && closing > 0.25) {
     score += 2;

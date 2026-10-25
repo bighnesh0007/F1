@@ -16,7 +16,7 @@ export const transcribeConfigured = () => Boolean(process.env.TRANSCRIBE_URL && 
 // Driver and team names help the model spell them right.
 function prompt(topics) {
   const names = Object.values(topics.DriverList ?? {}).map((d) => d?.LastName ?? d?.FullName).filter(Boolean);
-  return `Formula 1 team radio. Drivers: ${names.slice(0, 22).join(', ')}. Box, push, tyres, DRS, safety car.`;
+  return `Formula 1 team radio. Drivers: ${names.slice(0, 22).join(', ')}. Box, push, tyres, DRS, overtake mode, straight mode, boost, safety car.`;
 }
 
 export async function transcribeClip(audioUrl, topics, fetchImpl = fetch) {

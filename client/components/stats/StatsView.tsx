@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Award, Crown, Flag, GitCompareArrows, Medal, Timer } from "lucide-react";
+import { Award, CarFront, ChevronRight, Crown, Flag, GitCompareArrows, Medal, Timer } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { useNow } from "@/lib/useNow";
 import { nationalityFlag } from "@/lib/format";
@@ -16,6 +17,14 @@ export function StatsView() {
         <h1 className="font-display text-3xl font-bold">Stats & history</h1>
         <p className="text-sm text-muted">Every world championship race since 1950.</p>
       </div>
+      <Link href="/car" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
+        <CarFront size={22} className="shrink-0 text-accent" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-display font-bold">Inside a 2026 F1 car</span>
+          <span className="block text-xs text-muted">An interactive cutaway: every part, what it does and what changed this year.</span>
+        </span>
+        <ChevronRight size={16} className="text-faint" />
+      </Link>
       <Segmented
         value={tab}
         onChange={setTab}

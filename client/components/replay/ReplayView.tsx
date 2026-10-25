@@ -9,6 +9,7 @@ import { countryFlag, localDay, parseLapTime } from "@/lib/format";
 import { TRACK_STATUS } from "@/lib/live";
 import type { ArchivedSession, CircuitMap, LapTelemetry, Replay } from "@/lib/types";
 import { buildTrack } from "@/lib/track";
+import { seasonOfPath } from "@/lib/rules";
 import { CompareView } from "@/components/centre/ComparePanel";
 import { Card, Empty, ErrorNote, Segmented, Skeleton, cn } from "@/components/ui";
 import { boardAt, buildCheckpoints, compareCar, kindOf, lapHistory, lastBefore, remainingAt, retirements } from "./board";
@@ -305,6 +306,7 @@ function Player({ path, onBack }: { path: string; onBack: () => void }) {
               }}
               onRemove={(n) => setCompare((prev) => prev.filter((x) => x !== n))}
               onClose={closeCompare}
+              season={seasonOfPath(replay.path)}
             />
           )}
           {panelDriver && driverOf(panelDriver) && (!compareMode || comparing) && (
