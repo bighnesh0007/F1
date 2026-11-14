@@ -28,7 +28,7 @@ services:
       F1_AUTH_TOKEN: ${F1_AUTH_TOKEN:-}
     ports:
       # Host port for the API (change SERVER_PORT in .env if 4000 is taken on your machine).
-      - "${SERVER_PORT:-4000}:4000"
+      - "127.0.0.1:${SERVER_PORT:-4000}:4000"
     depends_on:
       redis:
         condition: service_healthy
@@ -57,7 +57,7 @@ services:
       ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
     ports:
       # Host port for the web app (CLIENT_PORT in .env). The tunnel doesn't need it.
-      - "${CLIENT_PORT:-3000}:3000"
+      - "127.0.0.1:${CLIENT_PORT:-3000}:3000"
     depends_on:
       server:
         condition: service_healthy
