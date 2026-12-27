@@ -3,12 +3,13 @@
 import { useT } from "@/lib/i18n";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bell, BellRing, CalendarDays, CloudSun, Flag, Trophy } from "lucide-react";
+import { ArrowRight, Bell, BellRing, CalendarDays, CarFront, CloudSun, Flag, History, Newspaper, Trophy, Zap } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { useSettings } from "@/lib/settings";
 import { useDrivers, useTeamColour } from "@/lib/drivers";
 import { countryFlag, dateRange, localDay, localTime } from "@/lib/format";
 import { useNow } from "@/lib/useNow";
+import { CURRENT_SEASON } from "@/lib/rules";
 import type { RaceDetail, Standings, Weekend } from "@/lib/types";
 import { Card, Countdown, ErrorNote, Skeleton, Spoiler, TeamBar } from "@/components/ui";
 import { CircuitMapView } from "@/components/track/CircuitMapView";
@@ -27,14 +28,7 @@ export function WeekendView() {
   if (!data) return <WeekendSkeleton />;
 
   const race = data.current;
-  if (!race) {
-    return (
-      <Card>
-        <p className="font-display text-2xl font-bold">The season is over</p>
-        <p className="text-muted">See you next year. Meanwhile, relive the races in Replay.</p>
-      </Card>
-    );
-  }
+  if (!race) return <OffSeason previous={data.previous} />;
 
   const nextSession = now == null ? null : race.sessions.find((s) => Date.parse(s.start) > now) ?? null;
 
@@ -206,6 +200,54 @@ function ChampionshipSnapshot() {
         </Spoiler>
       )}
     </Card>
+  );
+}
+
+function OffSeason({ previous }: { previous: Weekend["previous"] }) {
+  const t = useT();
+
+  const EXPLORE = [
+    { href: "/replay", icon: History, label: t("Replay"), desc: "Relive every session with moving cars, flags and telemetry" },
+    { href: "/car", icon: CarFront, label: t("Car lab"), desc: `Explore the ${CURRENT_SEASON} car, run the wind tunnel or race on any track` },
+    { href: "/stats", icon: Zap, label: t("Stats & records"), desc: "All-time records, every champion and season-by-season comparison" },
+    { href: "/news", icon: Newspaper, label: t("News"), desc: "The latest headlines from Formula 1, Autosport and more" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--accent),transparent_55%)] opacity-[0.13]" />
+        <div className="relative max-w-2xl">
+          <p className="text-sm font-semibold text-accent">{t("Off-season")}</p>
+          <h1 className="mt-1 font-display text-3xl leading-tight font-bold sm:text-5xl">
+            {CURRENT_SEASON} {t("season is coming")}
+          </h1>
+          <p className="mt-2 text-muted">
+            Pre-season testing begins in February. The schedule will appear here as soon as it&apos;s published.
+          </p>
+          <div className="mt-6">
+            <p className="mb-2 text-xs font-semibold tracking-wider text-faint uppercase">{t("Countdown to testing")}</p>
+            <Countdown to={`${CURRENT_SEASON}-02-18T09:00:00Z`} />
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {EXPLORE.map((e) => (
+          <Link key={e.href} href={e.href} className="group rounded-2xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-accent/40">
+            <e.icon size={20} className="text-accent" />
+            <p className="mt-2 font-display text-lg font-bold group-hover:text-accent">{e.label}</p>
+            <p className="mt-1 text-sm text-muted">{e.desc}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {previous && <LastRace season={previous.season} round={previous.round} />}
+        <ChampionshipSnapshot />
+      </div>
+      <TeamNews />
+    </div>
   );
 }
 
