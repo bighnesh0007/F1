@@ -10,7 +10,7 @@ import { WindTunnel } from "./WindTunnel";
 type Tab = "anatomy" | "tunnel" | "lap";
 
 const TABS: { value: Tab; label: string; short: string; icon: React.ReactNode; title: string; intro: string }[] = [
-  { value: "anatomy", label: "Anatomy", short: "Anatomy", icon: <CarFront size={14} />, title: "Inside a 2026 F1 car", intro: "Tap any part to see what it does and what changed under the 2026 rules." },
+  { value: "anatomy", label: "Anatomy", short: "Anatomy", icon: <CarFront size={14} />, title: "Inside a 2027 F1 car", intro: "Tap any part to see what it does and what changed with the active-aero regulations." },
   { value: "tunnel", label: "Wind tunnel", short: "Tunnel", icon: <Wind size={14} />, title: "Wind tunnel", intro: "Watch the air flow over the car, and see how much downforce and drag it makes at any speed." },
   { value: "lap", label: "Lap simulator", short: "Lap sim", icon: <Timer size={14} />, title: "Lap simulator", intro: "Pick a track and a car, set the weather, and race it against another era of F1." },
 ];

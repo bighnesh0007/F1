@@ -20,7 +20,7 @@ export function StatsView() {
       <Link href="/car" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
         <CarFront size={22} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">
-          <span className="block font-display font-bold">Inside a 2026 F1 car</span>
+          <span className="block font-display font-bold">Inside a 2027 F1 car</span>
           <span className="block text-xs text-muted">An interactive cutaway: every part, what it does and what changed this year.</span>
         </span>
         <ChevronRight size={16} className="text-faint" />
@@ -107,7 +107,7 @@ function RankList({ items }: { items: { id: string; name: string; nationality: s
 
 function CompareView() {
   const now = useNow(3600_000);
-  const thisYear = now ? new Date(now).getFullYear() : 2026;
+  const thisYear = now ? new Date(now).getFullYear() : 2027;
   const [a, setA] = useState<number | null>(null);
   const [b, setB] = useState<number | null>(null);
   const left = a ?? thisYear - 1;

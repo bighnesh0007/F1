@@ -187,7 +187,7 @@ const speedColour = (c: Colours, speed: number) => mix(c.slow, c.fast, Math.min(
 
 export function WindTunnel() {
   const { settings } = useSettings();
-  const [carId, setCarId] = useState("f1-2026");
+  const [carId, setCarId] = useState("f1-2027");
   const [kmh, setKmh] = useState(250);
   const [mode, setMode] = useState<Mode>("corner");
   const [view, setView] = useState<View>("particles");

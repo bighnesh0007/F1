@@ -20,10 +20,10 @@ const EXPLODE: Record<string, [number, number]> = {
 const systemOf = (s: System) => SYSTEMS.find((x) => x.id === s)!;
 const number = (id: string) => PARTS.findIndex((p) => p.id === id) + 1;
 
-// An interactive cutaway of a 2026 F1 car: tap a part (on the drawing or in the list)
-// to see what it does and what changed for 2026. X-ray shows what sits under the
-// bodywork, Exploded pulls the parts apart, Straight mode opens the active wings and
-// Energy flow animates where the electric power goes when accelerating or braking.
+// An interactive cutaway of a 2027 F1 car: tap a part (on the drawing or in the list)
+// to see what it does and what changed with the active-aero regulations. X-ray shows
+// what sits under the bodywork, Exploded pulls the parts apart, Straight mode opens the
+// active wings and Energy flow animates where the electric power goes.
 export function CarAnatomy() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -114,7 +114,7 @@ export function CarAnatomy() {
         </div>
       </div>
 
-      <Card title="The 2026 car in numbers" icon={<Sparkles size={15} />}>
+      <Card title="The 2027 car in numbers" icon={<Sparkles size={15} />}>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {KEY_FIGURES.map((f) => (
             <div key={f.label} className="rounded-xl bg-surface-2 px-3 py-3">
@@ -124,7 +124,7 @@ export function CarAnatomy() {
             </div>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">From the 2026 FIA technical regulations. Teams keep their exact figures secret.</p>
+        <p className="mt-2 text-xs text-muted">From the FIA technical regulations. Teams keep their exact figures secret.</p>
       </Card>
     </div>
   );
@@ -153,7 +153,7 @@ function PartDetail({ part, onClose }: { part: Part | null; onClose: () => void 
       </div>
       <p className="mt-2 text-sm leading-relaxed">{part.what}</p>
       <div className="mt-3 rounded-xl bg-surface-2 px-3 py-2">
-        <p className="text-[10px] font-semibold tracking-wider text-faint uppercase">New for 2026</p>
+        <p className="text-[10px] font-semibold tracking-wider text-faint uppercase">Active-aero era</p>
         <p className="text-sm leading-relaxed">{part.new2026}</p>
       </div>
       <p className="mt-2 flex gap-2 text-sm leading-relaxed text-muted">
@@ -243,7 +243,7 @@ function CarDrawing({
   const shell = inside ? { fillOpacity: 0.12, strokeDasharray: "6 5" } : {};
 
   return (
-    <svg viewBox={exploded ? "-90 20 1080 400" : "-20 70 940 290"} className="w-full select-none" role="img" aria-label="Side view of a 2026 Formula 1 car">
+    <svg viewBox={exploded ? "-90 20 1080 400" : "-20 70 940 290"} className="w-full select-none" role="img" aria-label="Side view of a 2027 Formula 1 car">
       {/* ground shadow */}
       <ellipse cx={470} cy={334} rx={440} ry={8} fill="var(--border)" opacity={0.6} />
 

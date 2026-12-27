@@ -19,8 +19,8 @@ const RACE_KM = 305;
 export function LapSimulator() {
   const { data: races, error } = useApi<Race[]>("/api/schedule");
   const [circuitId, setCircuitId] = useState<string | null>(null);
-  const [carA, setCarA] = useState("f1-2026");
-  const [carB, setCarB] = useState<string | null>("f1-2025");
+  const [carA, setCarA] = useState("f1-2027");
+  const [carB, setCarB] = useState<string | null>("f1-2026");
   const [fuel, setFuel] = useState(0);
   const [wet, setWet] = useState(false);
   const [wind, setWind] = useState({ speed: 0, from: 0 });
@@ -243,7 +243,7 @@ function Results({ geo, map, a, b, calm, history, wind, wet }: { geo: Geo; map: 
           {(map.altitude ?? 0) > 500 && <p className="mt-2 text-xs text-muted">At {map.altitude!.toLocaleString()} m the air is {Math.round((1 - Math.exp(-map.altitude! / 8500)) * 100)}% thinner: less drag, less downforce and less power from engines without a turbo.</p>}
         </Card>
         <p className="px-1 text-xs text-faint">
-          A simulation: the car follows an ideal line, using all its grip in every corner. Real laps differ by a few seconds (our 2025 car lands within about 10% of real poles), but the differences between cars come from real physics.
+          A simulation: the car follows an ideal line, using all its grip in every corner. Real laps differ by a few seconds (our cars land within about 10% of real poles), but the differences between cars come from real physics.
         </p>
       </div>
     </div>

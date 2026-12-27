@@ -5,7 +5,7 @@
 export const seasonOfPath = (path?: string | null) => Number(/^(\d{4})\//.exec(path ?? "")?.[1]) || null;
 
 // The current rules, used when a session's season isn't known.
-export const CURRENT_SEASON = 2026;
+export const CURRENT_SEASON = 2027;
 
 export type OvertakeAid = { name: string; short: string; explain: string };
 
