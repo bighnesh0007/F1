@@ -111,6 +111,11 @@ const hi: Dict = {
   "Five questions from F1 history, new every week, for extra points.": "F1 इतिहास से पाँच सवाल, हर हफ़्ते नए, अतिरिक्त पॉइंट के लिए।",
   Rankings: "रैंकिंग",
   "Your points": "आपके पॉइंट",
+  "Off-season": "ऑफ़-सीज़न",
+  "season is coming": "सीज़न आ रहा है",
+  "Countdown to testing": "टेस्टिंग की उलटी गिनती",
+  "Car lab": "कार लैब",
+  "Stats & records": "आँकड़े और रिकॉर्ड",
 };
 
 const es: Dict = {
@@ -208,6 +213,11 @@ const es: Dict = {
   "Five questions from F1 history, new every week, for extra points.": "Cinco preguntas de la historia de la F1, nuevas cada semana, para puntos extra.",
   Rankings: "Clasificaciones",
   "Your points": "Tus puntos",
+  "Off-season": "Fuera de temporada",
+  "season is coming": "temporada en camino",
+  "Countdown to testing": "Cuenta atrás para los test",
+  "Car lab": "Laboratorio",
+  "Stats & records": "Estadísticas y récords",
 };
 
 const DICTS: Record<Exclude<Lang, "en">, Dict> = { hi, es };

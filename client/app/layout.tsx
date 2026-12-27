@@ -10,9 +10,17 @@ import { clerkEnabled } from "@/lib/clerk";
 
 export const metadata: Metadata = {
   title: { default: "F1 Live", template: "%s · F1 Live" },
-  description: "Live Formula 1 timing, track map, race alerts, schedule, standings and replays.",
+  description: "Live Formula 1 timing, track map, race alerts, schedule, standings, replays and a predict-and-play game — all from real data.",
   applicationName: "F1 Live",
   appleWebApp: { capable: true, title: "F1 Live", statusBarStyle: "black-translucent" },
+  keywords: ["Formula 1", "F1", "live timing", "race tracker", "F1 schedule", "F1 standings", "F1 replay"],
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "F1 Live",
+    title: "F1 Live — real-time Formula 1 companion",
+    description: "Live timing, track map, race alerts, schedule, standings, replays and a predict-and-play game.",
+  },
 };
 
 export const viewport: Viewport = {
@@ -27,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://api.jolpi.ca" />
+        <link rel="preconnect" href="https://livetiming.formula1.com" />
         {/* Apply the saved theme before first paint to avoid a flash. */}
         <script
           dangerouslySetInnerHTML={{
