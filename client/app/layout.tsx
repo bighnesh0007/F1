@@ -37,6 +37,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preconnect" href="https://api.jolpi.ca" />
         <link rel="preconnect" href="https://livetiming.formula1.com" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              name: "F1 Live",
+              url: "https://f1.bighnesh.space",
+              applicationCategory: "SportsApplication",
+              operatingSystem: "Any",
+              description: "Live Formula 1 timing, track map, race alerts, schedule, standings, replays and a predict-and-play game.",
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            }),
+          }}
+        />
         {/* Apply the saved theme before first paint to avoid a flash. */}
         <script
           dangerouslySetInnerHTML={{
