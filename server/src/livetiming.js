@@ -10,7 +10,8 @@ import { LiveState } from './state.js';
 import { kv } from './db/redis.js';
 
 const BASE_URL = process.env.F1_LIVETIMING_URL || 'https://livetiming.formula1.com';
-const RECONNECT_DELAY_MS = 30_000;
+const MIN_RECONNECT_MS = 30_000;
+const MAX_RECONNECT_MS = 10 * 60_000;
 const PERSIST_INTERVAL_MS = 15_000;
 const PERSIST_KEY = 'live:derived';
 
@@ -59,6 +60,7 @@ export class LiveTimingClient extends EventEmitter {
     this.lastMessageAt = null;
     this.connection = null;
     this.stopped = false;
+    this.consecutiveFailures = 0;
   }
 
   get authenticated() {
@@ -91,7 +93,11 @@ export class LiveTimingClient extends EventEmitter {
 
     // Pre-negotiate to obtain the load balancer's sticky-session cookie.
     const headers = {};
-    const pre = await fetch(`${BASE_URL}/signalrcore/negotiate`, { method: 'OPTIONS' });
+    const pre = await fetch(`${BASE_URL}/signalrcore/negotiate`, {
+      method: 'OPTIONS',
+      headers: { 'User-Agent': 'F1LiveTiming/1.0' },
+    });
+    if (pre.status === 403) throw new Error(`Live timing feed returned 403 — the feed may be unavailable between seasons`);
     const cookie = pre.headers.getSetCookie?.().find((c) => c.startsWith('AWSALBCORS='));
     if (cookie) headers.Cookie = cookie.split(';')[0];
 
@@ -131,6 +137,7 @@ export class LiveTimingClient extends EventEmitter {
     }
     this.startPersisting();
     this.lastMessageAt = new Date().toISOString();
+    this.consecutiveFailures = 0;
     this.setStatus('connected');
     this.lastError = null;
     this.emit('snapshot', this.state.snapshot());
@@ -160,6 +167,7 @@ export class LiveTimingClient extends EventEmitter {
   }
 
   fail(err) {
+    this.consecutiveFailures++;
     const cause = err?.cause?.code ?? err?.cause?.errors?.map((e) => e.code).filter(Boolean).join('/');
     this.lastError = `${err?.message || String(err)}${cause ? ` (${cause})` : ''}`;
     console.error('Live timing error:', this.lastError);
@@ -170,10 +178,11 @@ export class LiveTimingClient extends EventEmitter {
   scheduleReconnect() {
     if (this.stopped || this.reconnectTimer) return;
     this.setStatus('disconnected');
+    const delay = Math.min(MIN_RECONNECT_MS * 2 ** Math.min(this.consecutiveFailures - 1, 5), MAX_RECONNECT_MS);
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       this.start();
-    }, RECONNECT_DELAY_MS);
+    }, delay);
   }
 
   async stop() {
