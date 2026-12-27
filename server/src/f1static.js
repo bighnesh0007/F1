@@ -80,7 +80,10 @@ export function getIndex(year) {
 
 // Finished sessions with archived data, newest first.
 export async function getArchivedSessions(year) {
-  const meetings = await getIndex(year);
+  let meetings = await getIndex(year).catch(() => []);
+  if (!meetings.length && Number(year) >= new Date().getUTCFullYear()) {
+    meetings = await getIndex(year - 1).catch(() => []);
+  }
   const now = Date.now();
   return meetings
     .flatMap((m) =>
@@ -96,7 +99,7 @@ export function getLatestDrivers() {
   return cached('latestDrivers', HOUR, async () => {
     const year = new Date().getUTCFullYear();
     let sessions = await getArchivedSessions(year).catch(() => []);
-    if (!sessions.length) sessions = await getArchivedSessions(year - 1);
+    if (!sessions.length) sessions = await getArchivedSessions(year - 1).catch(() => []);
     for (const session of sessions.slice(0, 3)) {
       try {
         const list = await fetchStaticJson(`${session.path}DriverList.json`);
