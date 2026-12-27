@@ -40,6 +40,7 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 10
+    mem_limit: 512m
     restart: unless-stopped
 
   client:
@@ -48,6 +49,7 @@ services:
       args:
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
     container_name: f1-client
+    mem_limit: 384m
     environment:
       # Server-to-server calls go over the internal Docker network.
       SERVER_URL: http://server:4000
@@ -67,7 +69,7 @@ services:
   # Cloudflare Tunnel: no open ports or fixed IP needed. Starts with the rest when
   # COMPOSE_PROFILES=tunnel and CLOUDFLARE_TUNNEL_TOKEN are set in .env (see README).
   tunnel:
-    image: cloudflare/cloudflared:2026.9.3
+    image: cloudflare/cloudflared:2026.12.2
     container_name: f1-tunnel
     profiles: ["tunnel"]
     command: ["tunnel", "--no-autoupdate", "run"]
@@ -81,6 +83,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: f1-redis
+    mem_limit: 640m
     # Keep database logs out of `docker compose up` (see them with `docker compose logs redis`).
     attach: false
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
@@ -98,6 +101,7 @@ services:
   mongo:
     image: mongo:7
     container_name: f1-mongo
+    mem_limit: 512m
     # --quiet stops a log line for every connection (the health check connects every 10s).
     command: ["--quiet"]
     attach: false
