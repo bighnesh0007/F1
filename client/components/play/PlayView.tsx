@@ -112,11 +112,11 @@ export function PlayView() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-4">
           {mode === "fantasy" ? (
-            race ? <FantasyView season={race.season} round={race.round} /> : <Skeleton className="h-96 rounded-2xl" />
+            race ? <FantasyView season={race.season} round={race.round} /> : weekend ? <Card><Empty icon={<Users size={28} />} title="No active race weekend">Fantasy teams open when the next race weekend is announced.</Empty></Card> : <Skeleton className="h-96 rounded-2xl" />
           ) : mode === "quiz" ? (
             <QuizView />
           ) : !markets ? (
-            <Skeleton className="h-96 rounded-2xl" />
+            weekend ? <Card><Empty icon={<Target size={28} />} title="No active race weekend">Predictions open when the next race weekend is announced. Check back closer to the season!</Empty></Card> : <Skeleton className="h-96 rounded-2xl" />
           ) : (
             <>
               <Card>
@@ -312,7 +312,7 @@ function Rankings({ signedIn, version, season, initial }: { signedIn: boolean; v
       {tab === "everyone" && <GlobalBoard version={version} />}
       {tab === "friends" && <FriendsBoard />}
       {tab === "tribes" && <TribeBoard />}
-      {tab === "fantasy" && (season ? <FantasyBoard season={season} /> : <Skeleton className="h-40" />)}
+      {tab === "fantasy" && (season ? <FantasyBoard season={season} /> : <Empty title="No season data">Fantasy rankings appear during the season.</Empty>)}
       {tab === "leagues" && <Leagues />}
     </Card>
   );

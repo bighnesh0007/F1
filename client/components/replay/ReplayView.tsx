@@ -56,7 +56,7 @@ export function ReplayView() {
       ) : !sessions ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-36 rounded-2xl" />)}</div>
       ) : grouped.length === 0 ? (
-        <Card><Empty icon={<History size={28} />} title="No finished sessions yet this season">Pick an earlier season above.</Empty></Card>
+        <Card><Empty icon={<History size={28} />} title="No finished sessions yet this season">Pick an earlier season above, or check back when the {season} season is underway.</Empty></Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {grouped.map(([meeting, list]) => (
