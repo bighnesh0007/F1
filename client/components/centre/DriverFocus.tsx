@@ -228,7 +228,7 @@ function Telemetry({ number, colour }: { number: string; colour: string }) {
           <Bar label="RPM" value={rpm} max={13000} colour={`#${colour}`} text={rpm.toLocaleString()} />
           <Bar label="Throttle" value={throttle} max={100} colour="var(--good)" text={`${throttle}%`} />
           <Bar label="Brake" value={brake} max={100} colour="#ef4444" text={brake ? "On" : "Off"} />
-          <p className={cn("inline-block rounded-md px-2 py-0.5 font-bold", drs ? "bg-good/20 text-good" : "bg-surface-3 text-faint")} title="DRS up to 2025; the low-drag straight mode on 2026 cars">Rear wing {drs ? "open" : "closed"}</p>
+          <p className={cn("inline-block rounded-md px-2 py-0.5 font-bold", drs ? "bg-good/20 text-good" : "bg-surface-3 text-faint")} title="DRS up to 2025; the low-drag straight mode on 2026+ cars">Rear wing {drs ? "open" : "closed"}</p>
         </div>
       </div>
     </section>

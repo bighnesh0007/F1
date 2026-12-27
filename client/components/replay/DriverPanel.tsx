@@ -103,7 +103,7 @@ function Onboard({ replay, driver, t }: { replay: Replay; driver: Driver; t: num
         <Meter label="Throttle" value={now.throttle} text={`${now.throttle}%`} colour="var(--good)" />
         <Meter label="Brake" value={now.brake ? 100 : 0} text={now.brake ? "On" : "Off"} colour="var(--bad)" />
         <Meter label="Engine" value={(now.rpm / 13000) * 100} text={`${now.rpm.toLocaleString()} rpm`} colour="var(--series-1)" />
-        <p className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold", wingOpen(now.drs) ? "bg-good/20 text-good" : "bg-surface-3 text-faint")} title="DRS, or the low-drag straight mode on 2026 cars">
+        <p className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold", wingOpen(now.drs) ? "bg-good/20 text-good" : "bg-surface-3 text-faint")} title="DRS, or the low-drag straight mode on 2026+ cars">
           <Gauge size={12} /> Rear wing {wingOpen(now.drs) ? "open" : "closed"}
         </p>
       </div>
