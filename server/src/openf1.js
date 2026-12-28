@@ -80,26 +80,33 @@ export async function getOpenF1Drivers(sessionKey) {
 // --- Positions ---------------------------------------------------------------
 
 export async function getOpenF1Positions(sessionKey, numbers) {
-  // Fetch all drivers' locations in one call
-  const data = await fetchJson(`/location?session_key=${sessionKey}`);
-  if (!data.length) return { pos: {}, startUtc: null };
-
-  const tmp = Object.fromEntries(numbers.map((n) => [n, { t: [], x: [], y: [] }]));
-  const startUtc = Date.parse(data[0].date);
-
-  for (const p of data) {
-    const n = String(p.driver_number);
-    const car = tmp[n];
-    if (!car) continue;
-    const t = Date.parse(p.date) - startUtc;
-    car.t.push(t);
-    car.x.push(p.x ?? NaN);
-    car.y.push(p.y ?? NaN);
+  // Fetch per driver (the all-drivers endpoint returns 422 for large sessions).
+  // Process in batches of 4 to stay under the rate limit.
+  const BATCH = 4;
+  const results = [];
+  for (let i = 0; i < numbers.length; i += BATCH) {
+    const batch = numbers.slice(i, i + BATCH);
+    results.push(...await Promise.all(batch.map((n) =>
+      fetchJson(`/location?session_key=${sessionKey}&driver_number=${n}`).then((data) => ({ n, data })).catch(() => ({ n, data: [] }))
+    )));
+    if (i + BATCH < numbers.length) await new Promise((r) => setTimeout(r, 500));
   }
 
+  let startUtc = null;
+  for (const { data } of results) {
+    if (data.length) { startUtc = Date.parse(data[0].date); break; }
+  }
+  if (!startUtc) return { pos: {}, startUtc: null };
+
   const pos = {};
-  for (const [n, c] of Object.entries(tmp)) {
-    pos[n] = { t: Float64Array.from(c.t), x: Float32Array.from(c.x), y: Float32Array.from(c.y) };
+  for (const { n, data } of results) {
+    const t = [], x = [], y = [];
+    for (const p of data) {
+      t.push(Date.parse(p.date) - startUtc);
+      x.push(p.x ?? NaN);
+      y.push(p.y ?? NaN);
+    }
+    pos[n] = { t: Float64Array.from(t), x: Float32Array.from(x), y: Float32Array.from(y) };
   }
   return { pos, startUtc };
 }
