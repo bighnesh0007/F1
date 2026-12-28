@@ -42,14 +42,14 @@ function median(values) {
 }
 
 function formatLapTime(seconds) {
-  if (!seconds || seconds <= 0) return null;
+  if (!seconds || typeof seconds !== 'number' || seconds <= 0) return null;
   const m = Math.floor(seconds / 60);
   const s = (seconds - m * 60).toFixed(3);
   return m > 0 ? `${m}:${s.padStart(6, '0')}` : s;
 }
 
 function formatGap(seconds) {
-  if (seconds == null || seconds === 0) return null;
+  if (seconds == null || typeof seconds !== 'number' || seconds === 0) return null;
   return `+${seconds.toFixed(3)}`;
 }
 
