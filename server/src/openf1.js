@@ -140,6 +140,10 @@ export async function getOpenF1Weather(sessionKey) {
   return fetchJson(`/weather?session_key=${sessionKey}`);
 }
 
+export async function getOpenF1RacePositions(sessionKey) {
+  return fetchJson(`/position?session_key=${sessionKey}`);
+}
+
 export async function getOpenF1CarData(sessionKey, driverNumber) {
   return fetchJson(`/car_data?session_key=${sessionKey}&driver_number=${driverNumber}`);
 }

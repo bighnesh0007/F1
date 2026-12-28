@@ -4,7 +4,7 @@ import { cached, DAY } from './http.js';
 import {
   getOpenF1Session, getOpenF1Drivers, getOpenF1Positions,
   getOpenF1Laps, getOpenF1Intervals, getOpenF1Stints, getOpenF1Pit,
-  getOpenF1RaceControl, getOpenF1Weather, getOpenF1CarData,
+  getOpenF1RaceControl, getOpenF1Weather, getOpenF1CarData, getOpenF1RacePositions,
 } from './openf1.js';
 import { getCircuitMap } from './maps.js';
 import { medoid } from './replay.js';
@@ -53,8 +53,8 @@ function formatGap(seconds) {
   return `+${seconds.toFixed(3)}`;
 }
 
-// Build timing rows from OpenF1 laps + intervals + stints + pit data.
-function buildTimingFromOpenF1(laps, intervals, stints, pits, startUtc, offsetMs) {
+// Build timing rows from OpenF1 laps + intervals + stints + pit + position data.
+function buildTimingFromOpenF1(laps, intervals, stints, pits, positions, startUtc, offsetMs) {
   const timing = [];
 
   // Build driver state from laps
@@ -63,6 +63,14 @@ function buildTimingFromOpenF1(laps, intervals, stints, pits, startUtc, offsetMs
   for (const stint of stints) {
     const n = String(stint.driver_number);
     (driverStints[n] ??= []).push(stint);
+  }
+
+  // Process race positions — these give us the `p` field the client needs.
+  for (const row of positions) {
+    const n = String(row.driver_number);
+    const t = Date.parse(row.date) - startUtc - offsetMs;
+    if (t < 0) continue;
+    timing.push([t, n, { p: row.position }]);
   }
 
   // Process laps into timing rows
@@ -83,7 +91,6 @@ function buildTimingFromOpenF1(laps, intervals, stints, pits, startUtc, offsetMs
     const changes = { laps: lap.lap_number };
     if (lapStr) changes.last = lapStr;
     if (driverBest[n]) changes.best = formatLapTime(driverBest[n]);
-    if (lap.position != null) changes.p = lap.position;
     if (lap.is_pit_out_lap) changes.pit = false;
     if (stint) {
       changes.tyre = stint.compound !== 'UNKNOWN' ? stint.compound : null;
@@ -233,7 +240,7 @@ function loadOpenF1Session(sessionKey) {
 }
 
 async function buildOpenF1Session(sessionKey) {
-  const [sessionInfo, driverMap, laps, intervals, stints, pits, rcData, weatherData] = await Promise.all([
+  const [sessionInfo, driverMap, laps, intervals, stints, pits, rcData, weatherData, racePositions] = await Promise.all([
     getOpenF1Session(sessionKey),
     getOpenF1Drivers(sessionKey),
     getOpenF1Laps(sessionKey),
@@ -242,6 +249,7 @@ async function buildOpenF1Session(sessionKey) {
     getOpenF1Pit(sessionKey),
     getOpenF1RaceControl(sessionKey),
     getOpenF1Weather(sessionKey),
+    getOpenF1RacePositions(sessionKey),
   ]);
 
   if (!sessionInfo) throw Object.assign(new Error('Session not found in OpenF1'), { status: 404 });
@@ -269,7 +277,7 @@ async function buildOpenF1Session(sessionKey) {
     }));
   }
 
-  const timing = buildTimingFromOpenF1(laps, intervals, stints, pits, startUtc, offsetMs);
+  const timing = buildTimingFromOpenF1(laps, intervals, stints, pits, racePositions, startUtc, offsetMs);
   const weather = buildWeather(weatherData, startUtc, offsetMs);
   const raceControl = buildRaceControl(rcData, startUtc, offsetMs);
   const trackStatus = buildTrackStatus(rcData, startUtc, offsetMs);
