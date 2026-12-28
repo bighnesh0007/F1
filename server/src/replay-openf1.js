@@ -244,12 +244,12 @@ async function buildOpenF1Session(sessionKey) {
     getOpenF1Session(sessionKey),
     getOpenF1Drivers(sessionKey),
     getOpenF1Laps(sessionKey),
-    getOpenF1Intervals(sessionKey),
-    getOpenF1Stints(sessionKey),
-    getOpenF1Pit(sessionKey),
-    getOpenF1RaceControl(sessionKey),
-    getOpenF1Weather(sessionKey),
-    getOpenF1RacePositions(sessionKey),
+    getOpenF1Intervals(sessionKey).catch(() => []),
+    getOpenF1Stints(sessionKey).catch(() => []),
+    getOpenF1Pit(sessionKey).catch(() => []),
+    getOpenF1RaceControl(sessionKey).catch(() => []),
+    getOpenF1Weather(sessionKey).catch(() => []),
+    getOpenF1RacePositions(sessionKey).catch(() => []),
   ]);
 
   if (!sessionInfo) throw Object.assign(new Error('Session not found in OpenF1'), { status: 404 });
