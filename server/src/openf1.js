@@ -4,14 +4,14 @@ import { cached, fetchText, MINUTE, HOUR, DAY } from './http.js';
 
 const BASE = 'https://api.openf1.org/v1';
 
-async function fetchJson(endpoint, retries = 3) {
+async function fetchJson(endpoint, retries = 5) {
   for (let attempt = 0; ; attempt++) {
     try {
       const text = await fetchText(`${BASE}${endpoint}`, { timeoutMs: 60_000 });
       return JSON.parse(text);
     } catch (err) {
       if (err.status === 429 && attempt < retries) {
-        await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
         continue;
       }
       throw err;
