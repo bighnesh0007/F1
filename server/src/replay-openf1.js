@@ -66,11 +66,11 @@ function buildTimingFromOpenF1(laps, intervals, stints, pits, positions, startUt
   }
 
   // Process race positions — these give us the `p` field the client needs.
+  // Clamp to t=0 instead of skipping: grid positions arrive before location data starts.
   for (const row of positions) {
     const n = String(row.driver_number);
     const t = Date.parse(row.date) - startUtc - offsetMs;
-    if (t < 0) continue;
-    timing.push([t, n, { p: row.position }]);
+    timing.push([Math.max(0, t), n, { p: row.position }]);
   }
 
   // Process laps into timing rows
