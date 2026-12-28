@@ -79,19 +79,28 @@ export function getIndex(year) {
 }
 
 // Finished sessions with archived data, newest first.
+// Falls back to OpenF1 when the F1 static archive is unavailable.
 export async function getArchivedSessions(year) {
   let meetings = await getIndex(year).catch(() => []);
   if (!meetings.length && Number(year) >= new Date().getUTCFullYear()) {
     meetings = await getIndex(year - 1).catch(() => []);
   }
   const now = Date.now();
-  return meetings
+  const sessions = meetings
     .flatMap((m) =>
       m.sessions
         .filter((s) => s.path && s.end && Date.parse(s.end) + 30 * MINUTE < now)
         .map((s) => ({ ...s, meeting: m.name, location: m.location, country: m.country, circuitKey: m.circuitKey })),
     )
     .sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+  if (sessions.length) return sessions;
+  // F1 static archive unavailable — try OpenF1 as fallback.
+  try {
+    const { getOpenF1Sessions } = await import('./openf1.js');
+    return await getOpenF1Sessions(year);
+  } catch {
+    return [];
+  }
 }
 
 // Drivers (photo, team colour, code) from the most recent archived session.

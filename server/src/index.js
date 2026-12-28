@@ -5,6 +5,7 @@ import compression from 'compression';
 import * as jolpica from './jolpica.js';
 import * as f1static from './f1static.js';
 import * as replays from './replay.js';
+import * as openf1Replays from './replay-openf1.js';
 import { getCircuitMap } from './maps.js';
 import { LiveTimingClient } from './livetiming.js';
 import { connectRedis } from './db/redis.js';
@@ -168,9 +169,21 @@ app.get(
 
 app.get('/api/drivers', route(() => f1static.getLatestDrivers()));
 app.get('/api/replay/sessions', route((req) => f1static.getArchivedSessions(year(req) === 'current' ? new Date().getUTCFullYear() : year(req))));
-app.get('/api/replay', route((req) => replays.getReplay(String(req.query.path ?? ''))));
-app.get('/api/replay/lap', route((req) => replays.getLapTelemetry(String(req.query.path ?? ''), String(req.query.driver ?? ''), Number(req.query.lap))));
-app.get('/api/replay/car', route((req) => replays.getCarTrace(String(req.query.path ?? ''), String(req.query.driver ?? ''))));
+app.get('/api/replay', route((req) => {
+  const path = String(req.query.path ?? '');
+  if (path.startsWith('openf1:')) return openf1Replays.getOpenF1Replay(Number(path.slice(7)));
+  return replays.getReplay(path);
+}));
+app.get('/api/replay/lap', route((req) => {
+  const path = String(req.query.path ?? '');
+  if (path.startsWith('openf1:')) return openf1Replays.getOpenF1LapTelemetry(Number(path.slice(7)), String(req.query.driver ?? ''), Number(req.query.lap));
+  return replays.getLapTelemetry(path, String(req.query.driver ?? ''), Number(req.query.lap));
+}));
+app.get('/api/replay/car', route((req) => {
+  const path = String(req.query.path ?? '');
+  if (path.startsWith('openf1:')) return openf1Replays.getOpenF1CarTrace(Number(path.slice(7)), String(req.query.driver ?? ''));
+  return replays.getCarTrace(path, String(req.query.driver ?? ''));
+}));
 app.get('/api/circuit-extras', route((req) => replays.getCircuitExtras(req.query.key)));
 app.get(
   '/api/circuit-map',
