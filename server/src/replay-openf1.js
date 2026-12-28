@@ -247,7 +247,7 @@ async function buildOpenF1Session(sessionKey) {
   if (!sessionInfo) throw Object.assign(new Error('Session not found in OpenF1'), { status: 404 });
 
   const numbers = Object.keys(driverMap).sort((a, b) => (driverMap[a].line ?? 99) - (driverMap[b].line ?? 99));
-  const { pos, startUtc } = await getOpenF1Positions(sessionKey, numbers);
+  const { pos, startUtc } = await getOpenF1Positions(sessionKey, numbers, sessionInfo.date_start, sessionInfo.date_end);
 
   if (!startUtc) throw Object.assign(new Error('No position data for this session'), { status: 404 });
 

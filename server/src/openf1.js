@@ -79,15 +79,18 @@ export async function getOpenF1Drivers(sessionKey) {
 
 // --- Positions ---------------------------------------------------------------
 
-export async function getOpenF1Positions(sessionKey, numbers) {
-  // Fetch per driver (the all-drivers endpoint returns 422 for large sessions).
-  // Process in batches of 4 to stay under the rate limit.
+export async function getOpenF1Positions(sessionKey, numbers, dateStart, dateEnd) {
+  // Filter by session time range — OpenF1 returns the entire meeting's data otherwise.
+  const dateFilter = dateStart && dateEnd
+    ? `&date>=${encodeURIComponent(dateStart)}&date<=${encodeURIComponent(dateEnd)}`
+    : '';
+  // Fetch per driver in batches of 4 to stay under rate limits.
   const BATCH = 4;
   const results = [];
   for (let i = 0; i < numbers.length; i += BATCH) {
     const batch = numbers.slice(i, i + BATCH);
     results.push(...await Promise.all(batch.map((n) =>
-      fetchJson(`/location?session_key=${sessionKey}&driver_number=${n}`).then((data) => ({ n, data })).catch(() => ({ n, data: [] }))
+      fetchJson(`/location?session_key=${sessionKey}&driver_number=${n}${dateFilter}`).then((data) => ({ n, data })).catch(() => ({ n, data: [] }))
     )));
     if (i + BATCH < numbers.length) await new Promise((r) => setTimeout(r, 500));
   }
