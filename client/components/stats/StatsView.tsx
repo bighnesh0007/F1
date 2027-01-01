@@ -2,29 +2,49 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Award, CarFront, ChevronRight, Crown, Flag, GitCompareArrows, Medal, Timer } from "lucide-react";
+import { Award, CarFront, ChevronRight, Crown, Flag, GitCompareArrows, Medal, Timer, Users } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { useNow } from "@/lib/useNow";
 import { nationalityFlag } from "@/lib/format";
 import type { Records, SeasonSummary } from "@/lib/types";
 import { Card, ErrorNote, Segmented, Skeleton } from "@/components/ui";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export function StatsView() {
   const [tab, setTab] = useState<"records" | "compare">("records");
   return (
+    <PageTransition>
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-3xl font-bold">Stats & history</h1>
         <p className="text-sm text-muted">Every world championship race since 1950.</p>
       </div>
-      <Link href="/car" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
-        <CarFront size={22} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-display font-bold">Inside a 2027 F1 car</span>
-          <span className="block text-xs text-muted">An interactive cutaway: every part, what it does and what changed this year.</span>
-        </span>
-        <ChevronRight size={16} className="text-faint" />
-      </Link>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link href="/car" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
+          <CarFront size={22} className="shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold">Inside a 2027 F1 car</span>
+            <span className="block text-xs text-muted">Interactive cutaway of every part.</span>
+          </span>
+          <ChevronRight size={16} className="text-faint" />
+        </Link>
+        <Link href="/drivers" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
+          <Users size={22} className="shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold">Driver profiles</span>
+            <span className="block text-xs text-muted">Career stats, milestones & history.</span>
+          </span>
+          <ChevronRight size={16} className="text-faint" />
+        </Link>
+        <Link href="/teams" className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card hover:bg-surface-2">
+          <Flag size={22} className="shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold">Teams</span>
+            <span className="block text-xs text-muted">All 10 constructors and their drivers.</span>
+          </span>
+          <ChevronRight size={16} className="text-faint" />
+        </Link>
+      </div>
       <Segmented
         value={tab}
         onChange={setTab}
@@ -35,6 +55,7 @@ export function StatsView() {
       />
       {tab === "records" ? <RecordsView /> : <CompareView />}
     </div>
+    </PageTransition>
   );
 }
 

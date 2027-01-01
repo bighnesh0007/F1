@@ -458,6 +458,40 @@ export function getDriverCareer(id) {
   });
 }
 
+// Races that happened on this day (same month and day) across F1 history.
+export function getOnThisDay() {
+  const today = new Date();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  return cached(`onThisDay:${mm}-${dd}`, DAY, async () => {
+    const years = [];
+    for (let y = today.getFullYear() - 1; y >= 1950; y--) years.push(y);
+    const results = [];
+    for (const y of years) {
+      if (results.length >= 8) break;
+      try {
+        const schedule = await getSchedule(y);
+        for (const race of schedule) {
+          const d = new Date(race.date);
+          if (String(d.getMonth() + 1).padStart(2, '0') === mm && String(d.getDate()).padStart(2, '0') === dd) {
+            const detail = await getRace(y, race.round).catch(() => null);
+            const winner = detail?.results?.[0];
+            results.push({
+              season: y,
+              round: race.round,
+              name: race.name,
+              circuit: race.circuit?.name ?? '',
+              country: race.country,
+              winner: winner ? { name: winner.driver?.name, team: winner.team?.name } : null,
+            });
+          }
+        }
+      } catch { /* skip years that fail */ }
+    }
+    return results;
+  });
+}
+
 // A team's history: titles, wins, poles, seasons and drivers.
 export function getTeamHistory(id) {
   if (!ID.test(id)) return Promise.resolve(null);

@@ -136,7 +136,8 @@
   --color-purple: var(--purple);
   --color-yellow: var(--yellow);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Titillium Web", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "SF Mono", ui-monospace, monospace;
   --shadow-card: var(--shadow);
 }
 
@@ -153,6 +154,7 @@ body {
 }
 
 .tnum {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

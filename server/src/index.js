@@ -142,6 +142,7 @@ app.get(
     return getTrip(lat, lon, new Date(date).toISOString());
   }),
 );
+app.get('/api/on-this-day', route(() => jolpica.getOnThisDay()));
 app.get('/api/driver/:id', route((req) => jolpica.getDriverCareer(req.params.id)));
 app.get('/api/team/:id', route((req) => jolpica.getTeamHistory(req.params.id)));
 

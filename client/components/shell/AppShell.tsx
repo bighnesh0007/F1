@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { BarChart3, CalendarDays, CarFront, History, Newspaper, Radio, Settings2, Ticket, Trophy } from "lucide-react";
+import { BarChart3, CalendarDays, CarFront, History, Newspaper, Radio, Settings2, Swords, Ticket, Trophy, Users } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { clerkEnabled } from "@/lib/clerk";
 import { Points } from "@/components/account/Avatar";
@@ -23,6 +23,8 @@ const NAV = [
   { href: "/play", label: "Play", icon: Ticket },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/replay", label: "Replay", icon: History },
+  { href: "/drivers", label: "Drivers", icon: Users, desktopOnly: true },
+  { href: "/duel", label: "Duel", icon: Swords, desktopOnly: true },
   { href: "/news", label: "News", icon: Newspaper, desktopOnly: true },
   { href: "/car", label: "Car", icon: CarFront, desktopOnly: true },
 ];

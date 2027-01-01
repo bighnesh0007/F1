@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource/titillium-web/400.css";
-import "@fontsource/titillium-web/600.css";
-import "@fontsource/titillium-web/700.css";
+import "@fontsource-variable/unbounded";
+import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Providers } from "./providers";
@@ -64,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ClerkProvider
             signInUrl="/sign-in"
             signUpUrl="/sign-up"
-            appearance={{ variables: { colorPrimary: "#e10600", borderRadius: "0.75rem", fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif" } }}
+            appearance={{ variables: { colorPrimary: "#e10600", borderRadius: "0.75rem", fontFamily: "Inter Variable, ui-sans-serif, system-ui, sans-serif", fontFamilyButtons: "Unbounded Variable, Inter Variable, ui-sans-serif, system-ui, sans-serif" } }}
           >
             <Providers>{children}</Providers>
           </ClerkProvider>

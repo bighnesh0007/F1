@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Trophy } from "lucide-react";
+import { Flag, Medal, Star, Trophy, Zap } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { useNow } from "@/lib/useNow";
 import { useDrivers, useTeamColour } from "@/lib/drivers";
@@ -68,6 +68,8 @@ export function DriverPage() {
         ))}
       </div>
 
+      <Milestones data={data} />
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <Card title="Points by season">
@@ -132,5 +134,67 @@ export function DriverPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function Milestones({ data }: { data: DriverCareer }) {
+  const t = data.totals;
+  const milestones: { year: number; icon: React.ReactNode; text: string }[] = [];
+
+  if (t.firstRace) milestones.push({ year: t.firstRace.season, icon: <Flag size={14} />, text: `Debut at the ${t.firstRace.name}` });
+  if (t.firstWin) milestones.push({ year: t.firstWin.season, icon: <Star size={14} />, text: `First win at the ${t.firstWin.name}` });
+
+  let raceCount = 0;
+  for (const s of data.seasons) {
+    raceCount += s.races;
+    if (raceCount >= 100 && !milestones.some((m) => m.text.includes("100th"))) {
+      milestones.push({ year: s.season, icon: <Medal size={14} />, text: "100th Grand Prix start" });
+    }
+    if (raceCount >= 200 && !milestones.some((m) => m.text.includes("200th"))) {
+      milestones.push({ year: s.season, icon: <Medal size={14} />, text: "200th Grand Prix start" });
+    }
+    if (raceCount >= 300 && !milestones.some((m) => m.text.includes("300th"))) {
+      milestones.push({ year: s.season, icon: <Medal size={14} />, text: "300th Grand Prix start" });
+    }
+  }
+
+  for (const year of t.titleYears) {
+    const n = t.titleYears.filter((y) => y <= year).length;
+    milestones.push({ year, icon: <Trophy size={14} />, text: `${ordinal(n)} World Championship` });
+  }
+
+  let winCount = 0;
+  for (const s of data.seasons) {
+    winCount += s.wins;
+    if (winCount >= 50 && !milestones.some((m) => m.text === "50th race win")) {
+      milestones.push({ year: s.season, icon: <Zap size={14} />, text: "50th race win" });
+    }
+    if (winCount >= 100 && !milestones.some((m) => m.text === "100th race win")) {
+      milestones.push({ year: s.season, icon: <Zap size={14} />, text: "100th race win" });
+    }
+  }
+
+  milestones.sort((a, b) => a.year - b.year);
+  if (milestones.length < 2) return null;
+
+  return (
+    <Card title="Career milestones" icon={<Star size={15} />}>
+      <div className="relative pl-6">
+        <div className="absolute top-1 bottom-1 left-[7px] w-px bg-line" />
+        <div className="space-y-3">
+          {milestones.map((m, i) => (
+            <div key={i} className="relative flex items-start gap-3">
+              <span className="absolute -left-6 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-surface-2 text-accent ring-2 ring-bg">
+                {m.icon}
+              </span>
+              <div>
+                <p className="text-sm font-medium">{m.text}</p>
+                <p className="text-xs text-faint">{m.year}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
   );
 }

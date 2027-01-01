@@ -3,7 +3,7 @@
 import { useT } from "@/lib/i18n";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bell, BellRing, CalendarDays, CarFront, CloudSun, Flag, History, Newspaper, Trophy, Zap } from "lucide-react";
+import { ArrowRight, Bell, BellRing, CalendarDays, CarFront, CloudSun, Flag, History, Newspaper, Swords, Trophy, Users, Zap } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { useSettings } from "@/lib/settings";
 import { useDrivers, useTeamColour } from "@/lib/drivers";
@@ -19,6 +19,7 @@ import { Podium } from "@/components/race/Podium";
 import { CalendarMenu } from "@/components/race/CalendarMenu";
 import { TripCard } from "@/components/race/TripCard";
 import { TeamNews } from "@/components/news/NewsView";
+import { OnThisDay } from "@/components/stats/OnThisDay";
 
 export function WeekendView() {
   const { data, error } = useApi<Weekend>("/api/weekend", { refreshMs: 10 * 60_000 });
@@ -52,6 +53,7 @@ export function WeekendView() {
         {data.previous && <LastRace season={data.previous.season} round={data.previous.round} />}
         <ChampionshipSnapshot />
       </div>
+      <OnThisDay />
       <TeamNews />
     </div>
   );
@@ -211,6 +213,8 @@ function OffSeason({ previous }: { previous: Weekend["previous"] }) {
     { href: "/car", icon: CarFront, label: t("Car lab"), desc: `Explore the ${CURRENT_SEASON} car, run the wind tunnel or race on any track` },
     { href: "/stats", icon: Zap, label: t("Stats & records"), desc: "All-time records, every champion and season-by-season comparison" },
     { href: "/news", icon: Newspaper, label: t("News"), desc: "The latest headlines from Formula 1, Autosport and more" },
+    { href: "/drivers", icon: Users, label: t("Drivers"), desc: "Browse the grid, explore careers and career milestones" },
+    { href: "/duel", icon: Swords, label: t("Driver duel"), desc: "Head-to-head career comparison with radar charts" },
   ];
 
   return (
@@ -232,7 +236,7 @@ function OffSeason({ previous }: { previous: Weekend["previous"] }) {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {EXPLORE.map((e) => (
           <Link key={e.href} href={e.href} className="group rounded-2xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-accent/40">
             <e.icon size={20} className="text-accent" />
@@ -246,6 +250,7 @@ function OffSeason({ previous }: { previous: Weekend["previous"] }) {
         {previous && <LastRace season={previous.season} round={previous.round} />}
         <ChampionshipSnapshot />
       </div>
+      <OnThisDay />
       <TeamNews />
     </div>
   );
